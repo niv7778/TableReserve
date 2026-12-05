@@ -1,107 +1,153 @@
-# TableReserve - Restaurant Reservations & Menu
+# TableReserve 🍽️
+### Restaurant Reservation and Management System
 
-Diners reserve tables and pre-order dishes; restaurant managers run their tables and menu; admins see everything.
-This repository is **Milestone 1** (full-stack MVC monolith). M2 splits it into microservices (see the end).
+TableReserve is a web-based restaurant reservation and management application built using **ASP.NET Core MVC (.NET 8)**. It provides customers with an easy way to discover restaurants, explore menus, and reserve tables, while allowing restaurant managers to manage their restaurant operations through a dedicated dashboard.
 
-| Role | Can do |
+The application includes customer, manager, and administrator functionalities with a responsive user interface.
+
+## ✨ Features
+
+### 1. Customer Module
+- Browse available restaurants.
+- View restaurant details and menus.
+- Explore dishes and their prices.
+- Check table availability based on booking details.
+- Reserve tables by selecting the date, time, and number of guests.
+- View existing reservations.
+- Cancel reservations.
+- Pre-order menu items.
+
+### 2. Restaurant Management Module
+- Manage restaurant menu items.
+- Add new dishes and update existing dishes.
+- Manage menu details and pricing.
+- View and manage restaurant reservations.
+- Manage dining tables and their availability.
+
+### 3. Admin Module
+- Access administrative functionalities.
+- Manage and oversee platform operations.
+
+### 4. Peak-Hour Reports
+- Generate reservation reports for selected date ranges.
+- Filter reports by restaurant.
+- View reservation counts and customer covers across different time slots.
+- Visualize peak-hour activity.
+- Export report data in CSV format.
+
+## 🎨 User Interface
+
+The application features a redesigned, responsive interface with a consistent visual theme.
+
+- Forest-green, gold, and cream color palette.
+- Responsive layouts using Bootstrap.
+- Styled restaurant listings and detail pages.
+- Improved reservation and menu management interfaces.
+- Consistent navigation and page layouts.
+- User-friendly forms and interactive elements.
+
+## 🛠️ Tech Stack
+
+| Layer | Technologies |
 |---|---|
-| Diner | Search restaurants, check table availability by party size, book, pre-order, cancel own bookings |
-| Restaurant Manager | Manage own restaurant's tables, menu (with dietary tags), see reservations, peak-hour report + CSV |
-| Admin | Same as manager for any restaurant |
+| Backend | C#, ASP.NET Core MVC (.NET 8) |
+| Frontend | Razor Views, HTML, CSS, Bootstrap |
+| Interactivity | JavaScript, jQuery, AJAX |
+| Database | Microsoft SQL Server 2022 |
+| ORM | Entity Framework Core |
+| Database Environment | Docker Desktop |
 
-## Status
+## 🏗️ Architecture
 
-> `dotnet build` succeeds with 0 warnings, all 38 tests pass, and the `InitialCreate` migration is generated.
-> The web app has **not yet been run against a live SQL Server** (no Docker on the authoring machine), so the
-> start-up SQL scripts and the Ajax pages are untested end to end.
+TableReserve follows the Model-View-Controller (MVC) architecture.
 
-## Solution layout
+- **Models:** Represent application data.
+- **Views:** Display the user interface using Razor.
+- **Controllers:** Handle requests and application workflows.
+- **Entity Framework Core:** Handles communication between the application and SQL Server.
+- **SQL Server:** Stores application data, including users, restaurants, menu items, tables, and reservations.
 
+SQL Server is hosted in a Docker container for the development environment.
+
+## 📁 Project Structure
+
+```text
+TableReserve/
+│
+├── src/
+│   └── TableReserve.Web/
+│       ├── Controllers/
+│       ├── Models/
+│       ├── Views/
+│       │   ├── Acc/
+│       │   ├── Manage/
+│       │   ├── Menu/
+│       │   ├── Reports/
+│       │   ├── Reservations/
+│       │   └── Restaurants/
+│       │
+│       ├── wwwroot/
+│       │   ├── css/
+│       │   ├── js/
+│       │   └── images/
+│       │
+│       ├── appsettings.json
+│       └── Program.cs
+│
+└── README.md
 ```
-src/TableReserve.Core   entities, service interfaces + implementations (business rules), models   (no EF, no web)
-src/TableReserve.Data   EF Core DbContext, generic repository, SQL scripts (view/proc/trigger), seeding
-src/TableReserve.Web    ASP.NET Core MVC: controllers, Razor views, filters, route constraint, static JS
-tests/TableReserve.Tests  xUnit tests of the service layer against in-memory repositories
-```
 
-Dependencies point inwards: `Web -> Core <- Data`. Services depend only on `IRepository<T>`/`IReportRepository`
-interfaces, so they are unit-testable without a database (SOLID: single responsibility per service,
-dependency inversion via DI, open for new repositories).
+## 🚀 Running the Project Locally
 
-## Run it
+### Prerequisites
+- .NET 8 SDK
+- Docker Desktop
+- Visual Studio Code or Visual Studio
+- Git
 
-Prerequisites: .NET 8 SDK, SQL Server (Docker is easiest) and the EF tool.
+### Steps
+
+**1. Clone the repository**
 
 ```bash
-dotnet tool install --global dotnet-ef
-
-# SQL Server in Docker (on Apple Silicon enable Rosetta emulation in Docker Desktop)
-docker run -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=Your_strong_Passw0rd!" -p 1433:1433 \
-  --name tablereserve-sql -d mcr.microsoft.com/mssql/server:2022-latest
+git clone YOUR_REPOSITORY_URL
 ```
 
-The `InitialCreate` migration is in `src/TableReserve.Data/Migrations`. After changing entities, add another with
-`dotnet ef migrations add <Name> --project src/TableReserve.Data --startup-project src/TableReserve.Web`.
-
-Run the app. On start it applies migrations, installs the SQL view/procedure/trigger and seeds demo data:
+**2. Navigate to the project directory**
 
 ```bash
-dotnet run --project src/TableReserve.Web
+cd TableReserve
 ```
 
-Different server? Set `ConnectionStrings:DefaultConnection` (appsettings or user-secrets) and, for `dotnet ef`,
-the `TABLERESERVE_CONNECTION` environment variable. Use `Database:AutoInitialize=false` to skip start-up setup.
+**3. Start the SQL Server Docker container**
 
-Demo accounts (seeded test data, password `Passw0rd!` for all):
-`diner@tablereserve.test`, `manager@tablereserve.test` (runs Saffron Table), `admin@tablereserve.test`.
+Ensure the configured SQL Server container is running in Docker Desktop.
 
-Tests:
+**4. Configure the database connection**
+
+Update the connection string in your local configuration according to your SQL Server setup. Keep credentials out of source control.
+
+**5. Run the application**
 
 ```bash
-dotnet test
+dotnet run --project "src/TableReserve.Web"
 ```
 
-## How the M1 requirements are met
+**6. Open the application**
 
-| Requirement | Where |
-|---|---|
-| MVC, Razor, layout, partials, Tag Helpers | `Views/` - `_Layout`, partials `_Availability`, `_MenuItems`, `_RestaurantList`; `asp-*` tag helpers throughout |
-| 5+ entities, one-to-many, many-to-many | 9 entities in `Core/Entities`. Restaurant 1-* Table/TimeSlot/MenuItem/Reservation; **MenuItem *-* DietaryTag** (`MenuItemDietaryTags`) in `AppDbContext` |
-| EF Core Code First + migrations, SQL Server | `AppDbContext`; `Data/Migrations/InitialCreate` |
-| Repository + service layer, SOLID, DI | `IRepository<T>`/`Repository<T>`, services in `Core/Services`, registrations in `Program.cs` |
-| Data Annotations (client + server) | `Web/Models/ViewModels.cs` + jquery-unobtrusive validation |
-| Custom attribute | `[FutureOrToday]` - server `IsValid` + client adapter `validation-extensions.js` |
-| `IValidatableObject` | `ReservationFormViewModel.Validate` (90-day window; notes for parties over 12) |
-| Remote validation | `[Remote]` on `DiningTableId` -> `ReservationsController.CheckTable` |
-| Custom + attribute routing, route constraint | `/menu/{restaurantId:int}` custom route; attribute routes in `ReservationsController`; custom `{partySize:partysize}` constraint (`PartySizeRouteConstraint`) |
-| Cookies / Session | Cookie authentication with roles; Session remembers last party size/date |
-| Custom action filter | `LogActionFilter` (timing/logging) and `BookingExceptionFilter` (exception handling) |
-| Ajax | Live restaurant search, live menu dietary filter, availability by date + party size |
-| SQL view / procedure / trigger / indexes | `Data/Sql/*.sql` (installed by `DatabaseInitializer`); indexes declared in `AppDbContext` (name, cuisine, dish name, reservation date, filtered unique double-booking guard) |
-| Generics, LINQ, delegates/events, exceptions, file I/O | `IRepository<T>`, `CsvColumn<T>`/`Export<T>`; LINQ throughout services; `ReservationConfirmed` event; `BookingException`; CSV export via `StreamWriter` |
-| xUnit tests (10+) | `tests/TableReserve.Tests` - 38 tests across the services |
+Open the localhost URL displayed in the terminal.
 
-### TableReserve features
+## 📊 Key Highlights
 
-- **Availability by party size** - `ReservationService.GetAvailabilityAsync` (best-fit tables first, past slots excluded).
-- **Reservation with time-slot validation** - `ReservationService.CreateAsync` (slot belongs to restaurant, not already started,
-  table fits the party, no clash) plus a filtered unique index as the database-level backstop.
-- **Menu with dietary tags** - many-to-many; filter requires *all* selected tags.
-- **Pre-orders** - dishes must belong to the booked restaurant; prices are snapshotted on each line.
-- **Peak-hour report** - stored procedure `usp_PeakHourReport`, with CSV export.
-- The **view** `vw_ReservationSummary` feeds the manager's reservation list; the **trigger** `trg_Reservation_StatusAudit`
-  writes `ReservationAudits` rows when a status changes.
+- Role-based application workflows for customers, managers, and administrators.
+- Restaurant discovery and table reservation functionality.
+- Menu and dining table management.
+- Database integration using Entity Framework Core and SQL Server.
+- Peak-hour reporting with CSV export.
+- Responsive frontend with a consistent UI design.
 
-## Known limitations / notes
+## 👩‍💻 Project Focus
 
-- Slot times are treated as the server's local time; M2 should store a restaurant time zone.
-- Front-end libraries (Bootstrap, jQuery, jquery-validation) load from CDNs without SRI hashes - pin/self-host before production.
-- The connection string in `appsettings.json` is a local-Docker default; M3 moves secrets to Azure Key Vault.
-- .NET 8 reaches end of support in November 2026. To retarget, change `TargetFramework` and `EfVersion`
-  in `Directory.Build.props`.
+This project demonstrates the development of a restaurant management application using ASP.NET Core MVC, database integration, frontend design, and interactive web functionality.
 
-## Next: M2 (microservices)
-
-The service boundaries already follow the planned split: **Restaurant** (restaurants, tables, slots),
-**Reservation** (reservations, pre-orders, the `ReservationConfirmed` event -> Service Bus -> kitchen function),
-**Menu** (items, tags; Redis-cached), behind an Ocelot gateway with JWT roles Diner / Manager / Admin.
+**TableReserve – Making restaurant reservations simpler.**
