@@ -1,0 +1,86 @@
+
+@model MenuItemFormViewModel
+@{
+    ViewData["Title"] = Model.Id is null ? "Add a dish" : "Edit dish";
+}
+
+<div class="manage-form-page">
+    <div class="listing-header">
+        <span class="section-eyebrow">RESTAURANT MANAGEMENT</span>
+        <h1>@ViewData["Title"]</h1>
+        <p>Add delicious dishes to your menu or update existing items.</p>
+    </div>
+
+    <div class="manage-form-card">
+        <div class="manage-form-card-heading">
+            <span class="booking-label">DISH DETAILS</span>
+            <h2>Tell us about your dish</h2>
+            <p>Enter the details customers will see on your restaurant menu.</p>
+        </div>
+
+        <form asp-action="MenuSave" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="RestaurantId" />
+
+            <div class="mb-4">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" placeholder="e.g. Classic Margherita Pizza" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="4"
+                          placeholder="Describe the ingredients and flavours of your dish..."></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Price" class="form-label"></label>
+                <div class="manage-price-input">
+                    <span>₹</span>
+                    <input asp-for="Price" class="form-control" type="number" step="0.01" placeholder="0.00" />
+                </div>
+                <span asp-validation-for="Price" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <span class="form-label d-block">Dietary tags</span>
+                <p class="manage-form-hint">Select all tags that apply to this dish.</p>
+                <div class="manage-tag-options">
+                    @foreach (var tag in Model.AllTags)
+                    {
+                        <div class="form-check manage-tag-option">
+                            <input class="form-check-input" type="checkbox" name="SelectedTagIds"
+                                   value="@tag.Id" id="tag-@tag.Id"
+                                   checked="@(Model.SelectedTagIds.Contains(tag.Id))" />
+                            <label class="form-check-label" for="tag-@tag.Id">@tag.Name</label>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="manage-availability-toggle">
+                <div>
+                    <strong>Dish availability</strong>
+                    <p>Make this dish visible and available for customers to order.</p>
+                </div>
+                <div class="form-check form-switch">
+                    <input asp-for="IsAvailable" class="form-check-input" />
+                    <label asp-for="IsAvailable" class="form-check-label"></label>
+                </div>
+            </div>
+
+            <div class="manage-form-actions">
+                <button type="submit" class="btn btn-primary">Save dish</button>
+                <a class="btn btn-outline-secondary"
+                   asp-action="Menu" asp-route-restaurantId="@Model.RestaurantId">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

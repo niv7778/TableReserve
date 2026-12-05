@@ -1,0 +1,121 @@
+
+@model ManageScopeViewModel<MenuItem>
+@{
+    ViewData["Title"] = "Menu";
+}
+
+<div class="manage-menu-page">
+    <div class="listing-header">
+        <span class="section-eyebrow">RESTAURANT MANAGEMENT</span>
+        <h1>Menu Management</h1>
+        <p>Manage your dishes, prices and availability.</p>
+    </div>
+
+    <div class="manage-menu-heading">
+        <div>
+            <span class="booking-label">CURRENT RESTAURANT</span>
+            <h2>@Model.Restaurant.Name</h2>
+            <p>Keep your restaurant menu fresh and up to date.</p>
+        </div>
+        <a class="btn btn-primary" asp-action="MenuCreate" asp-route-restaurantId="@Model.Restaurant.Id">
+            + Add a dish
+        </a>
+    </div>
+
+    @if (Model.AllRestaurants.Count > 0)
+    {
+        <div class="manage-filter-card">
+            <label class="form-label" for="restaurantId">Switch restaurant</label>
+            <form method="get">
+                <select id="restaurantId" name="restaurantId" class="form-select"
+                        aria-label="Restaurant" onchange="this.form.submit()">
+                    @foreach (var r in Model.AllRestaurants)
+                    {
+                        <option value="@r.Id" selected="@(r.Id == Model.Restaurant.Id)">@r.Name</option>
+                    }
+                </select>
+            </form>
+        </div>
+    }
+
+    <div class="manage-menu-table-card">
+        <div class="manage-table-heading">
+            <div>
+                <h3>Your dishes</h3>
+                <p>View and update the items on your menu.</p>
+            </div>
+            <span class="manage-item-count">@Model.Rows.Count items</span>
+        </div>
+
+        @if (Model.Rows.Count == 0)
+        {
+            <div class="manage-menu-empty">
+                <div class="manage-empty-icon">🍽</div>
+                <h3>Your menu is waiting</h3>
+                <p>Add your first dish to start building your restaurant menu.</p>
+                <a class="btn btn-primary" asp-action="MenuCreate" asp-route-restaurantId="@Model.Restaurant.Id">
+                    Add your first dish
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table manage-menu-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Dish</th>
+                            <th>Dietary tags</th>
+                            <th class="text-end">Price</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var item in Model.Rows)
+                    {
+                        <tr>
+                            <td>
+                                <strong class="manage-dish-name">@item.Name</strong>
+                                <div class="manage-dish-description">@item.Description</div>
+                            </td>
+                            <td>
+                                @if (item.Tags.Any())
+                                {
+                                    @foreach (var t in item.Tags)
+                                    {
+                                        <span class="manage-dietary-tag">@t.Name</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">No tags</span>
+                                }
+                            </td>
+                            <td class="text-end manage-price">@item.Price.ToString("C")</td>
+                            <td>
+                                <span class="manage-availability @(item.IsAvailable ? "manage-available" : "manage-hidden")">
+                                    <span class="manage-status-dot"></span>
+                                    @(item.IsAvailable ? "Available" : "Hidden")
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="manage-row-actions">
+                                    <a class="btn btn-sm btn-outline-primary"
+                                       asp-action="MenuEdit" asp-route-id="@item.Id">Edit</a>
+                                    <form asp-action="MenuDelete" method="post" class="d-inline"
+                                          onsubmit="return confirm('Remove this dish?');">
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <input type="hidden" name="restaurantId" value="@Model.Restaurant.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

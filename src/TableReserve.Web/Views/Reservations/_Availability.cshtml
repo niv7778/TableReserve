@@ -1,0 +1,38 @@
+
+@model IReadOnlyList<SlotAvailability>
+@{
+    var selected = ViewData["SelectedSlot"] as int?;
+}
+
+@if (Model.Count == 0)
+{
+    <div class="availability-empty">
+        <p>No time slots are available yet. Please check back later.</p>
+    </div>
+}
+else
+{
+    <div class="time-slot-grid" role="radiogroup" aria-label="Available time slots">
+        @foreach (var s in Model)
+        {
+            var tables = s.Tables.Select(t => new { id = t.Id, label = $"Table {t.Label} (seats {t.Capacity})" });
+            var json = System.Text.Json.JsonSerializer.Serialize(tables);
+
+            <input type="radio"
+                   class="btn-check"
+                   name="slotChoice"
+                   id="slot-@s.Slot.Id"
+                   value="@s.Slot.Id"
+                   data-tables="@json"
+                   disabled="@(!s.IsAvailable)"
+                   checked="@(selected == s.Slot.Id)" />
+
+            <label class="time-slot-option" for="slot-@s.Slot.Id">
+                <span class="time-slot-time">@s.Slot.StartTime.ToString("HH:mm")</span>
+                <span class="time-slot-status">
+                    @(s.IsAvailable ? $"{s.Tables.Count} tables free" : "Unavailable")
+                </span>
+            </label>
+        }
+    </div>
+}

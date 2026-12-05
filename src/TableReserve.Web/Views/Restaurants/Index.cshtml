@@ -1,0 +1,45 @@
+
+@model RestaurantListViewModel
+@{
+    ViewData["Title"] = "Restaurants";
+}
+
+<div class="listing-header">
+    <span class="section-eyebrow">FIND YOUR NEXT DINING SPOT</span>
+    <h1>Explore Restaurants</h1>
+    <p>Discover great food and reserve a table for your next outing.</p>
+</div>
+
+<div class="restaurant-search-panel">
+    @* Ajax search: site.js submits this form and swaps #restaurant-results. *@
+    <form id="restaurant-search" asp-action="Index" method="get" class="row g-3 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label">Search restaurants</label>
+            <input name="q" value="@Model.Query"
+                   class="form-control"
+                   placeholder="Name, cuisine or address"
+                   aria-label="Search restaurants" />
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Choose cuisine</label>
+            <select name="cuisine" class="form-select" aria-label="Cuisine">
+                <option value="">All cuisines</option>
+                @foreach (var c in Model.Cuisines)
+                {
+                    <option value="@c" selected="@(c == Model.Cuisine)">@c</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100 search-button" type="submit">
+                Search
+            </button>
+        </div>
+    </form>
+</div>
+
+<div id="restaurant-results">
+    <partial name="_RestaurantList" model="Model.Restaurants" />
+</div>

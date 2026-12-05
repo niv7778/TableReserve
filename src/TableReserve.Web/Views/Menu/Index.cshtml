@@ -1,0 +1,83 @@
+
+@model MenuViewModel
+@{
+    ViewData["Title"] = Model.Restaurant.Name + " menu";
+}
+
+<div class="menu-page">
+    <div class="menu-hero">
+        <span class="section-eyebrow">A TASTE OF SOMETHING SPECIAL</span>
+        <h1>@Model.Restaurant.Name</h1>
+        <p>Explore our menu and find something you'll love.</p>
+    </div>
+
+    <div class="menu-filter-card">
+        <div class="menu-filter-heading">
+            <div>
+                <h2>Explore the menu</h2>
+                <p>Search dishes or filter by dietary preferences.</p>
+            </div>
+            <span class="menu-filter-icon">✦</span>
+        </div>
+
+        @* AJAX filter: site.js re-submits this form and swaps #menu-results. *@
+        <form id="menu-filter"
+              method="get"
+              action="@Url.RouteUrl("restaurant-menu", new { restaurantId = Model.Restaurant.Id })">
+
+            <div class="menu-search">
+                <input name="q"
+                       value="@Model.Query"
+                       class="form-control"
+                       placeholder="Search for a dish..."
+                       aria-label="Search dishes" />
+            </div>
+
+            @if (Model.Tags.Count > 0)
+            {
+                <div class="dietary-filter-section">
+                    <span class="dietary-filter-label">DIETARY PREFERENCES</span>
+                    <div class="dietary-filter-options">
+                        @foreach (var tag in Model.Tags)
+                        {
+                            <div class="form-check dietary-filter-option">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       name="tagIds"
+                                       value="@tag.Id"
+                                       id="tag-@tag.Id"
+                                       checked="@(Model.SelectedTagIds.Contains(tag.Id))" />
+                                <label class="form-check-label" for="tag-@tag.Id">
+                                    @tag.Name
+                                </label>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <noscript>
+                <button class="btn btn-outline-primary mt-3" type="submit">
+                    Apply filters
+                </button>
+            </noscript>
+        </form>
+    </div>
+
+    <div id="menu-results">
+        <partial name="_MenuItems" model="Model.Items" />
+    </div>
+
+    <div class="menu-booking-cta">
+        <div>
+            <h3>Found your favourites?</h3>
+            <p>Reserve your table and get ready for a wonderful meal.</p>
+        </div>
+        <a class="btn btn-primary"
+           asp-controller="Reservations"
+           asp-action="Book"
+           asp-route-restaurantId="@Model.Restaurant.Id">
+            Book a table →
+        </a>
+    </div>
+</div>

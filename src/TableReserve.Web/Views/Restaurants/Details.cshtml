@@ -1,0 +1,42 @@
+
+@model Restaurant
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="restaurant-details-page">
+    <div class="restaurant-details-banner">
+        <span class="section-eyebrow">A PLACE TO ENJOY</span>
+        <h1>@Model.Name</h1>
+        <p>@Model.Cuisine</p>
+    </div>
+
+    <div class="restaurant-details-card">
+        <div class="restaurant-detail-section">
+            <span class="booking-label">ABOUT THE RESTAURANT</span>
+            <h2>Welcome to @Model.Name</h2>
+            <p>@Model.Description</p>
+        </div>
+
+        <div class="restaurant-detail-address">
+            <span>LOCATION</span>
+            <strong>@Model.Address</strong>
+        </div>
+
+        <div class="restaurant-detail-actions">
+            <a class="btn btn-primary"
+               asp-controller="Reservations"
+               asp-action="Book"
+               asp-route-restaurantId="@Model.Id">
+                Book a table →
+            </a>
+
+            <a class="btn btn-outline-secondary"
+               asp-controller="Menu"
+               asp-action="Index"
+               asp-route-restaurantId="@Model.Id">
+                Explore menu
+            </a>
+        </div>
+    </div>
+</div>

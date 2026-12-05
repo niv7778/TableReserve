@@ -1,0 +1,99 @@
+
+@model PreOrderViewModel
+@{
+    var r = Model.Details.Reservation;
+    ViewData["Title"] = "Pre-order";
+}
+
+<div class="preorder-page">
+    <div class="booking-heading">
+        <span class="section-eyebrow">MAKE IT A PERFECT MEAL</span>
+        <h1>Pre-order Your Dishes</h1>
+        <p>Choose your favourites ahead of your visit.</p>
+    </div>
+
+    <div class="preorder-restaurant-banner">
+        <div>
+            <span class="booking-label">DINING AT</span>
+            <h2>@r.Restaurant.Name</h2>
+            <p>
+                @r.Date.ToString("ddd d MMM yyyy")
+                <span> · </span>
+                @r.TimeSlot.StartTime.ToString("HH:mm")
+                <span> · </span>
+                Party of @r.PartySize
+            </p>
+        </div>
+        <span class="booking-icon">✦</span>
+    </div>
+
+    <form asp-action="PreOrder" asp-route-id="@r.Id" method="post"
+          class="preorder-form-card">
+
+        <div class="preorder-intro">
+            <div>
+                <h3>Explore the menu</h3>
+                <p>Select the quantity for each dish you'd like to order.</p>
+            </div>
+            <span class="menu-count">@Model.Menu.Count dishes</span>
+        </div>
+
+        @if (Model.Menu.Count == 0)
+        {
+            <div class="preorder-empty">
+                <p>No menu items are available right now.</p>
+                <span>Please check back later.</span>
+            </div>
+        }
+        else
+        {
+            <div class="preorder-menu-list">
+                @foreach (var item in Model.Menu)
+                {
+                    Model.Quantities.TryGetValue(item.Id, out var qty);
+
+                    <article class="preorder-menu-item">
+                        <div class="preorder-dish-info">
+                            <h4>@item.Name</h4>
+                            <p>@item.Description</p>
+
+                            @if (item.Tags.Any())
+                            {
+                                <div class="preorder-tags">
+                                    @foreach (var t in item.Tags)
+                                    {
+                                        <span>@t.Name</span>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                        <div class="preorder-dish-order">
+                            <strong>@item.Price.ToString("C")</strong>
+                            <label for="quantity-@item.Id">Quantity</label>
+                            <input id="quantity-@item.Id"
+                                   type="number"
+                                   class="form-control"
+                                   min="0"
+                                   max="20"
+                                   value="@qty"
+                                   name="quantities[@item.Id]"
+                                   aria-label="Quantity of @item.Name" />
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+
+        <div class="preorder-actions">
+            <button type="submit" class="btn btn-primary">
+                Save pre-order →
+            </button>
+            <a class="preorder-back-link"
+               asp-action="Details"
+               asp-route-id="@r.Id">
+                ← Back to reservation
+            </a>
+        </div>
+    </form>
+</div>

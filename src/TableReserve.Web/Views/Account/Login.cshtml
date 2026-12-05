@@ -1,0 +1,44 @@
+
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Log in";
+}
+
+<div class="account-page">
+    <div class="account-card">
+        <div class="account-brand-icon">TR</div>
+        <span class="section-eyebrow">WELCOME BACK</span>
+        <h1>Good to see you again.</h1>
+        <p class="account-subtitle">Sign in to continue your dining journey.</p>
+
+        <form asp-action="Login" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <input type="hidden" asp-for="ReturnUrl" />
+
+            <div class="mb-4">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control"
+                       placeholder="Enter your email address" autocomplete="username" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control"
+                       placeholder="Enter your password" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary account-submit">Log in</button>
+        </form>
+
+        <div class="account-switch">
+            Don't have an account?
+            <a asp-action="Register">Create an account</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

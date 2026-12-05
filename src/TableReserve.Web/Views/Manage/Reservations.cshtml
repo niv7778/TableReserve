@@ -1,0 +1,104 @@
+
+@model ManageScopeViewModel<ReservationSummary>
+@{
+    ViewData["Title"] = "Reservations";
+}
+
+<div class="manage-reservations-page">
+    <div class="listing-header">
+        <span class="section-eyebrow">RESTAURANT MANAGEMENT</span>
+        <h1>Reservations</h1>
+        <p>Track your guests and keep an eye on upcoming dining experiences.</p>
+    </div>
+
+    <div class="manage-reservations-heading">
+        <div>
+            <span class="booking-label">CURRENT RESTAURANT</span>
+            <h2>@Model.Restaurant.Name</h2>
+            <p>Latest 200 reservations from your restaurant.</p>
+        </div>
+        <div class="manage-reservation-count">
+            <span>RESERVATIONS</span>
+            <strong>@Model.Rows.Count</strong>
+        </div>
+    </div>
+
+    @if (Model.AllRestaurants.Count > 0)
+    {
+        <div class="manage-filter-card">
+            <label class="form-label" for="restaurantId">Switch restaurant</label>
+            <form method="get">
+                <select id="restaurantId" name="restaurantId" class="form-select"
+                        aria-label="Restaurant" onchange="this.form.submit()">
+                    @foreach (var r in Model.AllRestaurants)
+                    {
+                        <option value="@r.Id" selected="@(r.Id == Model.Restaurant.Id)">@r.Name</option>
+                    }
+                </select>
+            </form>
+        </div>
+    }
+
+    <div class="manage-menu-table-card">
+        <div class="manage-table-heading">
+            <div>
+                <h3>Reservation activity</h3>
+                <p>A detailed view of your recent guest bookings.</p>
+            </div>
+            <span class="manage-item-count">Latest 200 records</span>
+        </div>
+
+        @if (Model.Rows.Count == 0)
+        {
+            <div class="manage-menu-empty">
+                <div class="manage-empty-icon">📅</div>
+                <h3>No reservations yet</h3>
+                <p>Guest reservations will appear here when customers book a table.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table manage-reservations-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Table</th>
+                            <th>Diner</th>
+                            <th class="text-end">Guests</th>
+                            <th class="text-end">Pre-order</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var s in Model.Rows)
+                    {
+                        <tr>
+                            <td class="manage-reservation-date">@s.Date.ToString("ddd d MMM yyyy")</td>
+                            <td>@s.StartTime.ToString("HH:mm")</td>
+                            <td><span class="manage-table-label">@s.TableLabel</span></td>
+                            <td class="manage-diner-name">@s.DinerName</td>
+                            <td class="text-end">@s.PartySize</td>
+                            <td class="text-end manage-price">
+                                @(s.PreOrderTotal > 0 ? s.PreOrderTotal.ToString("C") : "-")
+                            </td>
+                            <td>
+                                <span class="manage-availability @(s.Status == ReservationStatus.Cancelled ? "manage-hidden" : "manage-available")">
+                                    <span class="manage-status-dot"></span>
+                                    @s.Status
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <p class="manage-data-note">
+        <span>ⓘ</span> Reservation information is read from the
+        <code>vw_ReservationSummary</code> SQL view.
+    </p>
+</div>

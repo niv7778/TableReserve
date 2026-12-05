@@ -1,0 +1,21 @@
+
+@{
+    ViewData["Title"] = "Access denied";
+}
+
+<div class="access-denied-page">
+    <div class="access-denied-card">
+        <div class="access-denied-icon">
+            <span>!</span>
+        </div>
+        <span class="section-eyebrow">RESTRICTED AREA</span>
+        <h1>Access denied</h1>
+        <p>
+            Sorry, your account doesn't have permission to view this page.
+            If you believe this is a mistake, please contact the administrator.
+        </p>
+        <a class="btn btn-primary" asp-controller="Home" asp-action="Index">
+            ← Back to home
+        </a>
+    </div>
+</div>

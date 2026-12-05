@@ -1,0 +1,203 @@
+
+@model IReadOnlyList<Restaurant>
+
+@{
+    var photos = new[]
+    {
+        "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=800&q=80"
+    };
+    var index = 0;
+}
+
+@if (Model.Count == 0)
+{
+    <div class="empty-state">
+        <h3>No restaurants found</h3>
+        <p>Try changing your search.</p>
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var r in Model)
+        {
+            var photo = photos[index % photos.Length];
+            index++;
+
+            <div class="col">
+                <article class="restaurant-card h-100">
+
+                    <div class="restaurant-image-wrap">
+                        <img src="@photo"
+                             alt="@r.Name"
+                             class="restaurant-image"
+                             loading="lazy" />
+
+                        <span class="cuisine-pill">@r.Cuisine</span>
+                    </div>
+
+                    <div class="restaurant-card-body">
+                        <h2 class="restaurant-name">@r.Name</h2>
+
+                        <p class="restaurant-description">
+                            @r.Description
+                        </p>
+
+                        <p class="restaurant-address">
+                            <span>⌖</span> @r.Address
+                        </p>
+                    </div>
+
+                    <div class="restaurant-card-footer">
+
+                        <a class="btn restaurant-book-btn"
+                           asp-controller="Reservations"
+                           asp-action="Book"
+                           asp-route-restaurantId="@r.Id">
+                            Book a table →
+                        </a>
+
+                        <div class="restaurant-links">
+                            <a asp-controller="Menu"
+                               asp-action="Index"
+                               asp-route-restaurantId="@r.Id">
+                                Menu
+                            </a>
+
+                            <a asp-controller="Restaurants"
+                               asp-action="Details"
+                               asp-route-id="@r.Id">
+                                Details
+                            </a>
+                        </div>
+
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}
+
+<style>
+    .restaurant-card {
+        background: #fff;
+        border: 1px solid #e9e5dc;
+        border-radius: 14px;
+        overflow: hidden;
+        transition: transform .3s ease, box-shadow .3s ease;
+    }
+
+    .restaurant-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 14px 35px rgba(0,0,0,.09);
+    }
+
+    .restaurant-image-wrap {
+        height: 210px;
+        position: relative;
+        overflow: hidden;
+        background: #eee;
+    }
+
+    .restaurant-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform .5s ease;
+    }
+
+    .restaurant-card:hover .restaurant-image {
+        transform: scale(1.06);
+    }
+
+    .cuisine-pill {
+        position: absolute;
+        bottom: 14px;
+        left: 14px;
+        background: white;
+        color: #24382e;
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .restaurant-card-body {
+        padding: 20px;
+    }
+
+    .restaurant-name {
+        font-family: Georgia, serif;
+        font-size: 24px;
+        color: #24382e;
+        margin-bottom: 10px;
+    }
+
+    .restaurant-description {
+        color: #777;
+        font-size: 14px;
+        line-height: 1.7;
+        min-height: 48px;
+    }
+
+    .restaurant-address {
+        color: #888;
+        font-size: 13px;
+        margin-top: 16px;
+        margin-bottom: 0;
+    }
+
+    .restaurant-address span {
+        color: #b18a57;
+        font-size: 18px;
+    }
+
+    .restaurant-card-footer {
+        padding: 14px 18px;
+        border-top: 1px solid #eeeae2;
+        background: #fbfaf7;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .restaurant-book-btn {
+        background: #24382e;
+        color: white;
+        border-radius: 7px;
+        padding: 9px 13px;
+        font-size: 13px;
+    }
+
+    .restaurant-book-btn:hover {
+        background: #172a20;
+        color: white;
+    }
+
+    .restaurant-links {
+        display: flex;
+        gap: 13px;
+    }
+
+    .restaurant-links a {
+        color: #526b55;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .restaurant-links a:hover {
+        color: #b18a57;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 50px;
+        background: #fbfaf7;
+        border-radius: 14px;
+    }
+</style>

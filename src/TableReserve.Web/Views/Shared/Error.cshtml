@@ -1,0 +1,8 @@
+@model string
+@{
+    ViewData["Title"] = "Error";
+}
+<h1 class="text-danger">Something went wrong</h1>
+<p>An unexpected error occurred while handling your request.</p>
+<p class="text-muted">Reference: <code>@Model</code></p>
+<a class="btn btn-primary" asp-controller="Home" asp-action="Index">Back to home</a>

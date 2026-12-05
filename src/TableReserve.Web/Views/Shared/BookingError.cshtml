@@ -1,0 +1,8 @@
+@model string
+@{
+    ViewData["Title"] = "Cannot complete that";
+}
+<h1 class="h3">We couldn't complete that</h1>
+<div class="alert alert-warning">@Model</div>
+<a class="btn btn-primary" href="javascript:history.back()">Go back</a>
+<a class="btn btn-link" asp-controller="Home" asp-action="Index">Home</a>

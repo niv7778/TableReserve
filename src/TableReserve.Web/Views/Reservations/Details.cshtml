@@ -1,0 +1,137 @@
+
+@model ReservationDetails
+@{
+    var r = Model.Reservation;
+    ViewData["Title"] = "Reservation";
+}
+
+<div class="reservation-details-page">
+    <div class="booking-heading">
+        <span class="section-eyebrow">YOUR DINING EXPERIENCE</span>
+        <h1>Reservation Details</h1>
+        <p>Here's everything you need to know about your booking.</p>
+    </div>
+
+    <div class="details-restaurant-banner">
+        <div>
+            <span class="booking-label">YOUR TABLE AT</span>
+            <h2>@r.Restaurant.Name</h2>
+        </div>
+        <span class="booking-icon">✦</span>
+    </div>
+
+    <div class="details-content-card">
+        <div class="details-section-heading">
+            <span class="booking-step">01</span>
+            <div>
+                <h3>Reservation summary</h3>
+                <p>Your booking information</p>
+            </div>
+        </div>
+
+        <div class="reservation-info-grid">
+            <div>
+                <span>Date & time</span>
+                <strong>@r.Date.ToString("dddd d MMMM yyyy")</strong>
+                <strong>@r.TimeSlot.StartTime.ToString("HH:mm")</strong>
+            </div>
+            <div>
+                <span>Table</span>
+                <strong>@r.DiningTable.Label</strong>
+                <small>Seats @r.DiningTable.Capacity</small>
+            </div>
+            <div>
+                <span>Guests</span>
+                <strong>@r.PartySize people</strong>
+            </div>
+            <div>
+                <span>Status</span>
+                <strong>
+                    <span class="reservation-status @(r.Status == ReservationStatus.Cancelled ? "status-cancelled" : "status-active")">
+                        @r.Status
+                    </span>
+                </strong>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(r.Notes))
+        {
+            <div class="details-notes">
+                <span>Special requests</span>
+                <p>@r.Notes</p>
+            </div>
+        }
+
+        <div class="details-divider"></div>
+
+        <div class="details-section-heading">
+            <span class="booking-step">02</span>
+            <div>
+                <h3>Your pre-order</h3>
+                <p>Dishes selected for your visit</p>
+            </div>
+        </div>
+
+        @if (Model.PreOrders.Count == 0)
+        {
+            <div class="preorder-empty">
+                <p>No dishes ordered yet.</p>
+                <span>You can add your favourite dishes before your visit.</span>
+            </div>
+        }
+        else
+        {
+            <div class="preorder-table-wrap">
+                <table class="table preorder-table">
+                    <thead>
+                        <tr>
+                            <th>Dish</th>
+                            <th class="text-end">Qty</th>
+                            <th class="text-end">Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var line in Model.PreOrders)
+                        {
+                            <tr>
+                                <td>@line.MenuItem.Name</td>
+                                <td class="text-end">@line.Quantity</td>
+                                <td class="text-end">@((line.Quantity * line.UnitPrice).ToString("C"))</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="2">Total</th>
+                            <th class="text-end">@Model.PreOrderTotal.ToString("C")</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+
+        <div class="details-actions">
+            @if (r.Status != ReservationStatus.Cancelled)
+            {
+                <a class="btn btn-primary"
+                   asp-action="PreOrder"
+                   asp-route-id="@r.Id">
+                    @(Model.PreOrders.Count == 0 ? "Pre-order dishes →" : "Change pre-order →")
+                </a>
+
+                <form asp-action="Cancel"
+                      asp-route-id="@r.Id"
+                      method="post"
+                      onsubmit="return confirm('Cancel this reservation?');">
+                    <button type="submit" class="btn btn-outline-danger">
+                        Cancel reservation
+                    </button>
+                </form>
+            }
+
+            <a class="details-back-link" asp-action="My">
+                ← Back to my reservations
+            </a>
+        </div>
+    </div>
+</div>

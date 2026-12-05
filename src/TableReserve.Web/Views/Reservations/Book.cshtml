@@ -1,0 +1,118 @@
+
+@model ReservationFormViewModel
+@{
+    ViewData["Title"] = "Book a table";
+    var slotData = new ViewDataDictionary(ViewData) { ["SelectedSlot"] = Model.TimeSlotId };
+}
+
+<div class="booking-page">
+    <div class="booking-heading">
+        <span class="section-eyebrow">YOUR DINING EXPERIENCE</span>
+        <h1>Reserve Your Table</h1>
+        <p>You're just a few steps away from a wonderful dining experience.</p>
+    </div>
+
+    <div class="booking-restaurant-banner">
+        <div>
+            <span class="booking-label">DINING AT</span>
+            <h2>@Model.RestaurantName</h2>
+        </div>
+        <span class="booking-icon">✦</span>
+    </div>
+
+    <form id="booking-form"
+          asp-controller="Reservations"
+          asp-action="Create"
+          method="post"
+          data-availability-url="@Url.Action("Availability", "Reservations")"
+          class="booking-form-card">
+
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <input type="hidden" asp-for="RestaurantId" />
+        <input type="hidden" asp-for="TimeSlotId" />
+
+        <div class="booking-section-title">
+            <span class="booking-step">01</span>
+            <div>
+                <h3>Your reservation</h3>
+                <p>Tell us when you're planning to dine.</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <label asp-for="PartySize" class="form-label"></label>
+                <input asp-for="PartySize" class="form-control" min="1" max="20" />
+                <span asp-validation-for="PartySize" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Date" class="form-label"></label>
+                <input asp-for="Date" type="date" class="form-control" />
+                <span asp-validation-for="Date" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="booking-divider"></div>
+
+        <div class="booking-section-title">
+            <span class="booking-step">02</span>
+            <div>
+                <h3>Choose your time</h3>
+                <p>Select from the available reservation slots.</p>
+            </div>
+        </div>
+
+        <div id="availability-results" aria-live="polite">
+            @if (Model.Availability is not null)
+            {
+                <partial name="_Availability" model="Model.Availability" view-data="slotData" />
+            }
+        </div>
+
+        <span asp-validation-for="TimeSlotId" class="text-danger"></span>
+
+        <div class="booking-divider"></div>
+
+        <div class="booking-section-title">
+            <span class="booking-step">03</span>
+            <div>
+                <h3>Seating preferences</h3>
+                <p>Choose a table and share any special requests.</p>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="DiningTableId" class="form-label"></label>
+            <select asp-for="DiningTableId"
+                    class="form-select"
+                    data-selected="@Model.DiningTableId">
+                <option value="">-- choose a time first --</option>
+            </select>
+            <span asp-validation-for="DiningTableId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="Notes" class="form-label"></label>
+            <textarea asp-for="Notes"
+                      class="form-control"
+                      rows="3"
+                      placeholder="Allergies, celebrations, seating requests..."></textarea>
+            <span asp-validation-for="Notes" class="text-danger"></span>
+        </div>
+
+        <div class="booking-actions">
+            <button type="submit" class="btn btn-primary booking-confirm-btn">
+                Confirm reservation →
+            </button>
+            <a class="btn btn-link booking-cancel-btn"
+               asp-controller="Restaurants"
+               asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/booking.js" asp-append-version="true"></script>
+}

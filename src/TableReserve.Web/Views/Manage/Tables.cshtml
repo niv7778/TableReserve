@@ -1,0 +1,114 @@
+
+@model ManageScopeViewModel<DiningTable>
+@{
+    ViewData["Title"] = "Tables";
+}
+
+<div class="manage-tables-page">
+    <div class="listing-header">
+        <span class="section-eyebrow">RESTAURANT MANAGEMENT</span>
+        <h1>Table Management</h1>
+        <p>Organise your seating capacity and manage table availability.</p>
+    </div>
+
+    <div class="manage-tables-heading">
+        <div>
+            <span class="booking-label">CURRENT RESTAURANT</span>
+            <h2>@Model.Restaurant.Name</h2>
+            <p>Manage your restaurant's seating arrangements.</p>
+        </div>
+        <div class="manage-reservation-count">
+            <span>TOTAL TABLES</span>
+            <strong>@Model.Rows.Count</strong>
+        </div>
+    </div>
+
+    @if (Model.AllRestaurants.Count > 0)
+    {
+        <div class="manage-filter-card">
+            <label class="form-label" for="restaurantId">Switch restaurant</label>
+            <form method="get">
+                <select id="restaurantId" name="restaurantId" class="form-select"
+                        aria-label="Restaurant" onchange="this.form.submit()">
+                    @foreach (var r in Model.AllRestaurants)
+                    {
+                        <option value="@r.Id" selected="@(r.Id == Model.Restaurant.Id)">@r.Name</option>
+                    }
+                </select>
+            </form>
+        </div>
+    }
+
+    <div class="manage-menu-table-card">
+        <div class="manage-table-heading">
+            <div>
+                <h3>Your tables</h3>
+                <p>View seating capacity and update table status.</p>
+            </div>
+            <span class="manage-item-count">@Model.Rows.Count tables</span>
+        </div>
+
+        @if (Model.Rows.Count == 0)
+        {
+            <div class="manage-menu-empty">
+                <div class="manage-empty-icon">🪑</div>
+                <h3>No tables added yet</h3>
+                <p>Add your first dining table using the form below.</p>
+            </div>
+        }
+        else
+        {
+            <div class="manage-table-grid">
+                @foreach (var t in Model.Rows)
+                {
+                    <article class="manage-table-card">
+                        <div class="manage-table-card-top">
+                            <span class="manage-table-icon">♧</span>
+                            <span class="manage-availability @(t.IsActive ? "manage-available" : "manage-hidden")">
+                                <span class="manage-status-dot"></span>
+                                @(t.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </div>
+                        <h3>@t.Label</h3>
+                        <p>@t.Capacity seats</p>
+                        <form asp-action="SetTableActive" method="post">
+                            <input type="hidden" name="id" value="@t.Id" />
+                            <input type="hidden" name="restaurantId" value="@Model.Restaurant.Id" />
+                            <input type="hidden" name="active" value="@((!t.IsActive).ToString().ToLowerInvariant())" />
+                            <button type="submit" class="btn btn-sm @(t.IsActive ? "btn-outline-secondary" : "btn-outline-primary") w-100">
+                                @(t.IsActive ? "Deactivate table" : "Activate table")
+                            </button>
+                        </form>
+                    </article>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="manage-add-table-card">
+        <div class="manage-form-card-heading">
+            <span class="booking-label">EXPAND YOUR SEATING</span>
+            <h2>Add a new table</h2>
+            <p>Enter the table label and the number of seats it can accommodate.</p>
+        </div>
+
+        <form asp-action="AddTable" method="post" class="manage-add-table-form">
+            <input type="hidden" name="restaurantId" value="@Model.Restaurant.Id" />
+
+            <div>
+                <label class="form-label" for="tableLabel">Table label</label>
+                <input id="tableLabel" name="label" class="form-control"
+                       placeholder="e.g. T7" required maxlength="20" />
+            </div>
+
+            <div>
+                <label class="form-label" for="tableCapacity">Seating capacity</label>
+                <input id="tableCapacity" name="capacity" type="number"
+                       class="form-control" placeholder="e.g. 4"
+                       min="1" max="20" required />
+            </div>
+
+            <button type="submit" class="btn btn-primary">+ Add table</button>
+        </form>
+    </div>
+</div>

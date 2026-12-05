@@ -1,0 +1,134 @@
+
+@model PeakHoursViewModel
+@{
+    ViewData["Title"] = "Peak-hour report";
+    var maxCovers = Model.Rows.Count == 0 ? 1 : Math.Max(1, Model.Rows.Max(r => r.Covers));
+}
+
+<div class="report-page">
+    <div class="report-heading">
+        <div>
+            <span class="section-eyebrow">RESTAURANT ANALYTICS</span>
+            <h1>Peak-hour Report</h1>
+            <p>Understand your busiest dining hours and reservation patterns.</p>
+        </div>
+        <div class="report-heading-icon">◷</div>
+    </div>
+
+    <div class="report-filter-card">
+        <div class="report-filter-heading">
+            <div>
+                <h2>Report Filters</h2>
+                <p>Choose a date range and restaurant to view performance.</p>
+            </div>
+        </div>
+
+        <form method="get" asp-action="PeakHours" class="report-filter-form">
+            <div class="report-filter-field">
+                <label class="form-label" for="from">From</label>
+                <input id="from" name="from" type="date" class="form-control"
+                       value="@Model.From.ToString("yyyy-MM-dd")" />
+            </div>
+
+            <div class="report-filter-field">
+                <label class="form-label" for="to">To</label>
+                <input id="to" name="to" type="date" class="form-control"
+                       value="@Model.To.ToString("yyyy-MM-dd")" />
+            </div>
+
+            @if (Model.AllRestaurants.Count > 0)
+            {
+                <div class="report-filter-field">
+                    <label class="form-label" for="restaurantId">Restaurant</label>
+                    <select id="restaurantId" name="restaurantId" class="form-select">
+                        <option value="">All restaurants</option>
+                        @foreach (var r in Model.AllRestaurants)
+                        {
+                            <option value="@r.Id" selected="@(r.Id == Model.RestaurantId)">@r.Name</option>
+                        }
+                    </select>
+                </div>
+            }
+
+            <div class="report-filter-actions">
+                <button type="submit" class="btn btn-primary">Run report</button>
+                <a class="btn btn-outline-secondary"
+                   asp-action="PeakHoursCsv"
+                   asp-route-from="@Model.From.ToString("yyyy-MM-dd")"
+                   asp-route-to="@Model.To.ToString("yyyy-MM-dd")"
+                   asp-route-restaurantId="@Model.RestaurantId">
+                    ↓ Export CSV
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <div class="report-results-heading">
+        <div>
+            <span class="section-eyebrow">PERFORMANCE OVERVIEW</span>
+            <h2>Reservation Activity</h2>
+        </div>
+        <span class="report-result-count">@Model.Rows.Count time slots</span>
+    </div>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="report-empty-state">
+            <div class="report-empty-icon">◷</div>
+            <h3>No reservation data found</h3>
+            <p>There are no reservations for the selected date range. Try adjusting your filters.</p>
+        </div>
+    }
+    else
+    {
+        <div class="report-table-card">
+            <div class="report-table-top">
+                <div>
+                    <h3>Peak-hour Breakdown</h3>
+                    <p>Compare reservations and guest counts across time slots.</p>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table report-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Slot start</th>
+                            <th class="text-end">Reservations</th>
+                            <th class="text-end">Covers</th>
+                            <th class="report-share-column">Share of busiest slot</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Rows)
+                        {
+                            var pct = (int)Math.Round(100.0 * row.Covers / maxCovers);
+                            <tr>
+                                <td>
+                                    <span class="report-time">@row.SlotStart.ToString("HH:mm")</span>
+                                </td>
+                                <td class="text-end">@row.Reservations</td>
+                                <td class="text-end">
+                                    <strong>@row.Covers</strong>
+                                </td>
+                                <td>
+                                    <div class="report-progress">
+                                        <div class="progress" role="progressbar"
+                                             aria-valuenow="@pct" aria-valuemin="0" aria-valuemax="100">
+                                            <div class="progress-bar" style="width: @(pct)%"></div>
+                                        </div>
+                                        <span>@pct%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="report-table-footer">
+                Showing @Model.Rows.Count time slots for the selected period
+            </div>
+        </div>
+    }
+</div>

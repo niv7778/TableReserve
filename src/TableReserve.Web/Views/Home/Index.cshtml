@@ -1,0 +1,26 @@
+@model IReadOnlyList<Restaurant>
+@{
+    ViewData["Title"] = "Home";
+}
+<section class="home-hero mb-5">
+    <div class="home-hero-content">
+        <span class="hero-label">A BETTER WAY TO DINE</span>
+        <h1>Good food.<br />Great moments.<br /><span>Reserved for you.</span></h1>
+        <p>
+            Discover great restaurants, reserve your perfect table,
+            and pre-order your favourite dishes — all in one place.
+        </p>
+        <a class="btn btn-primary btn-lg" asp-controller="Restaurants" asp-action="Index">
+            Explore restaurants →
+        </a>
+    </div>
+</section>
+<div class="restaurant-section-heading">
+    <div>
+        <span class="section-eyebrow">DISCOVER YOUR NEXT FAVOURITE</span>
+        <h2>Explore Restaurants</h2>
+        <p>Find the perfect place for your next meal.</p>
+    </div>
+</div>
+
+<partial name="~/Views/Restaurants/_RestaurantList.cshtml" model="Model" />
